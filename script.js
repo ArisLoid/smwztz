@@ -80,6 +80,8 @@ class QRCodeScanner {
     
     // 处理图片
     processImage(blob) {
+        this.clearResult();
+        
         const reader = new FileReader();
         reader.onload = (e) => {
             const img = new Image();
@@ -138,7 +140,7 @@ class QRCodeScanner {
         
         try {
             return jsQR(imageData.data, imageData.width, imageData.height, {
-                inversionAttempts: 'dontInvert'
+                inversionAttempts: 'attemptBoth'
             });
         } catch (error) {
             console.error('二维码识别失败:', error);
@@ -185,6 +187,40 @@ class QRCodeScanner {
         if (code) {
             console.log('二值化处理后识别成功');
             return code;
+        }
+        
+        // 方法5: 反色处理（针对黑底白码、逆光二维码）
+        const invertedCanvas = this.invertImage(canvas);
+        code = this.tryDecode(invertedCanvas);
+        if (code) {
+            console.log('反色处理后识别成功（黑底白码）');
+            return code;
+        }
+        
+        // 方法6: 反色 + 增强处理
+        const invertedEnhanced = this.enhanceImage(invertedCanvas);
+        code = this.tryDecode(invertedEnhanced);
+        if (code) {
+            console.log('反色增强处理后识别成功');
+            return code;
+        }
+        
+        // 方法7: 反色 + 二值化处理
+        const invertedBinary = this.binarizeImage(invertedCanvas);
+        code = this.tryDecode(invertedBinary);
+        if (code) {
+            console.log('反色二值化处理后识别成功');
+            return code;
+        }
+        
+        // 方法8: 反色 + 旋转尝试
+        for (const angle of [15, 30, 45, 60, 75, 90, -15, -30, -45]) {
+            const rotatedInverted = this.rotateImage(invertedCanvas, angle);
+            code = this.tryDecode(rotatedInverted);
+            if (code) {
+                console.log(`反色+旋转 ${angle} 度后识别成功`);
+                return code;
+            }
         }
         
         return null;
@@ -278,6 +314,27 @@ class QRCodeScanner {
             data[i] = value;
             data[i+1] = value;
             data[i+2] = value;
+        }
+        
+        const newCanvas = document.createElement('canvas');
+        newCanvas.width = canvas.width;
+        newCanvas.height = canvas.height;
+        const newCtx = newCanvas.getContext('2d');
+        newCtx.putImageData(imageData, 0, 0);
+        
+        return newCanvas;
+    }
+    
+    // 图像反色处理（用于黑底白码识别）
+    invertImage(canvas) {
+        const ctx = canvas.getContext('2d');
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const data = imageData.data;
+        
+        for (let i = 0; i < data.length; i += 4) {
+            data[i] = 255 - data[i];     // R
+            data[i+1] = 255 - data[i+1]; // G
+            data[i+2] = 255 - data[i+2]; // B
         }
         
         const newCanvas = document.createElement('canvas');
