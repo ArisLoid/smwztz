@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>二维码识别工具</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>二维码识别工具</h1>
+            <p class="subtitle">支持剪切板读取、图片上传和链接跳转</p>
+        </header>
+
+        <main>
+            <section class="controls">
+                <div class="control-group">
+                    <h2>操作方式</h2>
+                    <div class="button-group">
+                        <button id="pasteBtn" class="btn btn-primary">从剪切板读取 (Ctrl+V)</button>
+                        <label for="fileInput" class="btn btn-secondary">上传图片</label>
+                        <input type="file" id="fileInput" accept="image/*" hidden>
+                    </div>
+                </div>
+            </section>
+
+            <section class="preview">
+                <h2>图片预览</h2>
+                <div class="preview-container">
+                    <canvas id="previewCanvas"></canvas>
+                    <div id="placeholder" class="placeholder">
+                        <p>请上传图片或从剪切板粘贴</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="results">
+                <h2>识别结果</h2>
+                <div id="resultContainer" class="result-container">
+                    <p id="noResult" class="no-result">暂无识别结果</p>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>基于二维码定位与几何校正算法</p>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
